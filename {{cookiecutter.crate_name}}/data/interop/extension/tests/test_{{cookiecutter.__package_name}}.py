@@ -33,7 +33,7 @@ def test_rejects_a_negative_value() -> None:
 
 
 def test_score_error_reports_its_package() -> None:
-    """A traceback names `{{pkg}}._core.ScoreError`, not the bare crate name `_core`."""
+    """A traceback names ScoreError by its package path, not the bare crate name `_core`."""
     assert ScoreError.__module__ == "{{pkg}}._core"
 
 
