@@ -116,8 +116,8 @@ mise lock --bump   # re-resolve `latest` against current releases
 
 ### Prek
 
-[prek](https://prek.j178.dev) runs formatting, linting, and other hooks on `git commit` and
-`git push`, and the test suites on `git push` alone. `default_install_hook_types` in the generated
+[prek](https://prek.j178.dev) runs formatting, linting, and other hooks on `git commit`, and the
+test suites on `git push`. `default_install_hook_types` in the generated
 `prek.toml` makes `prek install` write the pre-push shim as well as the pre-commit one.
 
 It ships in the generated project's dev dependency group, so it needs no global install. If you

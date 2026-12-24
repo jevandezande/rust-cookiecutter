@@ -461,10 +461,14 @@ def format_sources() -> None:
 def verify_generated_project() -> None:
     """Run generated project's hooks over tree, warning on failure.
 
+    Formatting and lint hooks run at pre-commit and test suites at pre-push, so both stages run.
     A raise would have cookiecutter delete an otherwise finished project.
     """
     call("git add .")
-    if call("uv run prek run -a --stage pre-push", check=False).returncode:
+    stages = ("pre-commit", "pre-push")
+    # A list, so a failing pre-commit stage does not hide a failing pre-push one
+    codes = [call(f"uv run prek run -a --stage {s}", check=False).returncode for s in stages]
+    if any(codes):
         logger.warning("Generated project fails its own hooks; see above")
 
 

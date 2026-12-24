@@ -139,6 +139,7 @@ jobs:
         working-directory: ../rust-project
         run: |
           mise run all
+          uv run prek run -a --stage pre-commit
           uv run prek run -a --stage pre-push
 
       - name: Check the files the options select

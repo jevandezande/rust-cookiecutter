@@ -2,13 +2,15 @@
 # A Windows checkout without `core.symlinks` writes the skills symlink as a one-line file
 exclude = '\.venv/|^\.claude/skills$'
 default_install_hook_types = ["pre-commit", "pre-push"]
-default_stages = ["pre-commit", "pre-push"]
+# Format and lint hooks run on commit only; pushing the same files would check them again. The
+# builtin fixers declare their own stages, so they name theirs below
+default_stages = ["pre-commit"]
 
 [[repos]]
 repo = "builtin"
 hooks = [
-    { id = "trailing-whitespace", priority = 0 },
-    { id = "end-of-file-fixer", priority = 0 },
+    { id = "trailing-whitespace", priority = 0, stages = ["pre-commit"] },
+    { id = "end-of-file-fixer", priority = 0, stages = ["pre-commit"] },
     { id = "check-toml", priority = 0 },
     { id = "check-yaml", priority = 0 },
     { id = "check-merge-conflict", priority = 0 },

@@ -148,7 +148,7 @@ Jinja branches and files. Match the Linux CI legs locally:
   BSD-3-Clause)
 
 macOS exercises bundling (`both`/MIT/binaries). Every leg runs `mise run all` plus
-`uv run prek run -a --stage pre-push`.
+`uv run prek run -a` at `--stage pre-commit` and `--stage pre-push`.
 
 The dependencies leg also runs `mise run msrv` and `mise run deny`. It is the only one with
 external crates, so it is the only one where a dependency raising its own `rust-version` past

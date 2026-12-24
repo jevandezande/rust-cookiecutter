@@ -456,7 +456,7 @@ def test_verify_generated_project_warns_rather_than_raising(
 ) -> None:
     """Report failing hooks without aborting; cookiecutter deletes project on a raise.
 
-    Pre-push stage runs, since test suites are pre-push hooks that `prek run` alone skips.
+    Both stages run, though first fails: linters are pre-commit hooks and test suites pre-push.
     """
     calls: list[str] = []
 
@@ -469,7 +469,11 @@ def test_verify_generated_project_warns_rather_than_raising(
     post_gen_project.verify_generated_project()
 
     # Staged first: `prek run -a` sees only what git knows about
-    assert calls == ["git add .", "uv run prek run -a --stage pre-push"]
+    assert calls == [
+        "git add .",
+        "uv run prek run -a --stage pre-commit",
+        "uv run prek run -a --stage pre-push",
+    ]
     assert "fails its own hooks" in caplog.text
 
 
