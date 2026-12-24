@@ -135,7 +135,8 @@ Wired in:
   plus `crates/py/benches` under `python_interop=embedded`, via `mise run bench`
 - `[profile.release]`: thin LTO and `codegen-units = 1`
 - `[profile.dev.package."*"]`: `opt-level = 3` and `debug = "line-tables-only"`. Workspace crates
-  keep full debug info. `cargo test` uses the dev profile, so this covers test builds
+  keep full debug info. The procedural macros it would also cover are set back to `opt-level = 0`,
+  since they only run while compiling. `cargo test` uses the dev profile, so this covers test builds
 - `[profile.profiling]`: release plus debug symbols, via `mise run profile-build`
 - `.cargo/config.toml`: knobs to uncomment after `cargo build --timings`. Drop dependency debug
   info, then workspace line tables, mold on Linux, and `target-cpu=native`. Rust 1.90

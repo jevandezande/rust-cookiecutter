@@ -78,6 +78,23 @@ private_intra_doc_links = "warn"
 opt-level = 3
 debug = "line-tables-only"
 
+# Procedural macros run only during compilation, so optimizing them costs more build time than it
+# saves. `"*"` covers them too, and only a named package overrides it. Add the macro crates of new
+# dependencies here; Cargo warns about a name that matches nothing.
+{%- set macros = ['proc-macro2', 'quote', 'serde_derive', 'syn'] %}
+{%- if cookiecutter.crate_type != 'lib' %}
+{%- set macros = macros + ['clap_derive', 'tracing-attributes'] %}
+{%- endif %}
+{%- if cookiecutter.python_interop != 'none' %}
+{%- set macros = macros + ['pyo3-macros', 'pyo3-macros-backend'] %}
+{%- endif %}
+{%- if cookiecutter.crate_type != 'lib' and cookiecutter.python_interop == 'embedded' %}
+{%- set macros = macros + ['thiserror-impl'] %}
+{%- endif %}
+{%- for macro in macros | sort %}
+[profile.dev.package.{{macro}}]
+opt-level = 0
+{% endfor %}
 [profile.release]
 lto = "thin"
 codegen-units = 1

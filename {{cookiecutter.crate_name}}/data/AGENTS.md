@@ -139,7 +139,8 @@ where cargo would try to compile them.
 Key configuration files:
 
 - `Cargo.toml` - workspace members, shared metadata, profiles, and lints. In dev and test
-  builds, dependencies are `opt-level = 3` with line tables; workspace crates keep full debug info
+  builds, dependencies are `opt-level = 3` with line tables, except procedural macros, which are
+  unoptimized; workspace crates keep full debug info
 - `crates/*/Cargo.toml` - per-crate metadata; lints and versions inherit from the workspace
 - `Cargo.lock` - the Rust lockfile; committed
 - `.cargo/config.toml` - commented steps for a slow build, after `cargo build --timings`: drop
