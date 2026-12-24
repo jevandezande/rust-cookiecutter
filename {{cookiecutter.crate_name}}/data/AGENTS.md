@@ -196,6 +196,8 @@ Machine-local Claude Code overrides go in `.claude/settings.local.json` (gitigno
 
 - Create a branch for new work; do not develop on `master`. If another agent is working in this
   directory, offer a worktree (`git worktree add ../<repo>-<feature>`), and remove it once merged.
+  Each worktree keeps its own `target/`: worktrees sharing a `CARGO_TARGET_DIR` can take each
+  other's workspace builds for their own, and wait on one build lock.
 - Break work into commits that each make sense alone.
 - Never credit an AI agent as an author or co-author on commits or PR messages. Commits or PRs
   that do will be rejected.

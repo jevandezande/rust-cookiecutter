@@ -40,7 +40,10 @@ and existing tests. Record unclear behavior rather than guessing. Research a met
 Write `specs/<module-name>.md` with the objective, behavioral contract, acceptance cases,
 constraints, and design decisions. Link relevant method docs or source references. Add an
 implementation outline only if it helps sequence substantial work; allow the implementer to
-revise it as evidence emerges.
+revise it as evidence emerges. Add these sections when they have something to say:
+
+- Reproduce Exactly: conventions a port or reference comparison must match, and to what tolerance.
+- Open Questions: undecided points, each with the evidence that would settle it.
 
 A spec states the contract the code meets now or will meet.
 

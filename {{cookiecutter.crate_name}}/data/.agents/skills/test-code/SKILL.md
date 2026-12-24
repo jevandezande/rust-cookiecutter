@@ -18,7 +18,9 @@ This skill covers Rust tests. pytest has its own skill, `test-python`.
 
 - Inline unit tests: isolated logic and private helpers go in a `#[cfg(test)] mod tests` block at
   the bottom of the source file.
-- Integration tests: public API workflows belong in `tests/` at the crate root.
+- Integration tests: public API workflows belong in `tests/` at the crate root. Every file there
+  links its own binary, so give a crate with several one `tests/integration/main.rs` and add each
+  as a module of it. Use a separate binary only for tests that must run apart.
 - Fallible setup may return `Result` and use `?`. `.unwrap()` is acceptable in tests.
 - Prefer tests of observable behavior and invariants over tests that duplicate private code.
   For a rewrite, compare representative results and errors with the original program or an

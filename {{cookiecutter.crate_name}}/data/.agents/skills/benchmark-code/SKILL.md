@@ -63,7 +63,10 @@ fn scale(c: &mut Criterion) {
 
 Compare the new path against the previous behavior and against the performance target. Keep a
 simple reference implementation when it helps validate results or explain a complex optimization.
-Report measurement variance and any meaningful memory or correctness tradeoff.
+Time the base revision and the change on the same machine with nothing else running, alternating
+between them for several rounds: two runs far apart also measure how the machine drifted. Build
+the base in a temporary worktree. Report measurement variance and any meaningful memory or
+correctness tradeoff.
 
 ---
 
