@@ -88,8 +88,9 @@ mise run check           # reports only, safe for CI
 mise run all             # check + test + py-test
 ```
 
-[prek](https://prek.j178.dev) runs formatting, linting, and markdown checks on `git commit` and
-`git push`, and the test suites on `git push` alone.
+[prek](https://prek.j178.dev) runs formatting, linting, and markdown checks on `git commit`, and the
+test suites on `git push`. `mise run check` reports a hook that is missing or that another
+tool has overwritten; `uv run prek install` installs it.
 
 {interop_notes}
 ## Performance

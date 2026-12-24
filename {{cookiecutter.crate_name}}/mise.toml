@@ -163,6 +163,14 @@ run = "rumdl check ."
 description = "License and advisory audit"
 run = "cargo deny check"
 
+# ---------- Git hooks ----------
+
+# A fresh clone has no hooks, and on Git older than 2.54 another tool's installer, such as a plain
+# `git lfs install`, can overwrite prek's; neither gives an error, so `check` reports them
+[tasks.hooks-check]
+description = "Report git hooks that prek should own but does not"
+run = "python scripts/check_hooks.py"
+
 # ---------- Aggregates ----------
 
 [tasks.fix]
@@ -177,7 +185,7 @@ run = [
 [tasks.check]
 description = "Report only, safe for CI"
 depends = ["lock-check"]
-run = "mise run fmt-check ::: clippy ::: py-fmt-check ::: py-lint ::: py-types ::: md-fmt-check ::: md-check ::: docs"
+run = "mise run fmt-check ::: clippy ::: py-fmt-check ::: py-lint ::: py-types ::: md-fmt-check ::: md-check ::: docs ::: hooks-check"
 
 [tasks.all]
 depends = ["check"]

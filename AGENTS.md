@@ -21,7 +21,7 @@ editing the template's own Rust: they describe the conventions the template body
     symlink to it for Claude Code, since each agent reads only its own directory
   - `data/.claude/settings.json` - Claude Code settings and hooks, copied to `.claude/`
   - `data/.codex/hooks.json` - Codex hooks, copied to `.codex/`; same `hooks` as Claude's
-  - `scripts/` - `check_msrv.py` and `bump_toolchain.py`
+  - `scripts/` - `check_msrv.py`, `bump_toolchain.py`, and `check_hooks.py`
 - `hooks/` - cookiecutter hooks and their tests
 - `.github/workflows/` - CI that generates projects and runs checks
 - `notes.md` - setup notes and optional tools

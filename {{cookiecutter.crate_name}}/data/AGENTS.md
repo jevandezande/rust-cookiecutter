@@ -61,7 +61,7 @@ All tasks run through [mise](https://mise.jdx.dev), which also provides the dev 
 
 ```sh
 mise run fix                # rewrite what can be fixed automatically
-mise run check              # reports only: lock-check + lint + python + markdown + docs
+mise run check              # reports only: lock-check + lint + python + markdown + docs + git hooks
 mise run test               # cargo test --workspace, then each bench once, untimed
 mise run all                # check + test + py-test
 mise run lock               # re-resolve uv.lock after editing dependencies
@@ -117,10 +117,11 @@ Structure:
 - `crates/cli/` - thin binary
 {%- endif %}
 {%- if cookiecutter.crate_type != 'lib' and cookiecutter.python_interop == 'embedded' %}
-- `scripts/` - toolchain helpers (`check_msrv.py`, `bump_toolchain.py`), the bundler
-  (`bundle.py`, `smoke_bundle.py`), and their pytest tests
+- `scripts/` - toolchain helpers (`check_msrv.py`, `bump_toolchain.py`, `check_hooks.py`), the
+  bundler (`bundle.py`, `smoke_bundle.py`), and their pytest tests
 {%- else %}
-- `scripts/` - toolchain helpers (`check_msrv.py`, `bump_toolchain.py`) and their pytest tests
+- `scripts/` - toolchain helpers (`check_msrv.py`, `bump_toolchain.py`, `check_hooks.py`) and their
+  pytest tests
 {%- endif %}
 - `.agents/skills/` - agent skills
 - `.claude/` - Claude Code settings and hooks; `.claude/skills/` is a symlink to `.agents/skills/`
@@ -185,7 +186,8 @@ no manual formatting. Keep the two hooks identical. Codex runs a project hook on
 project is trusted and the hook approved in `/hooks`.
 
 Clippy and ty are too slow for every edit. They run on commit through prek, and the test suite on
-push and in CI.
+push and in CI. `mise run check` reports a git hook that is missing or that another tool has
+overwritten; `uv run prek install` installs it.
 
 Claude Code's `attribution` setting is empty, so its commits and PRs carry no agent trailer.
 Machine-local Claude Code overrides go in `.claude/settings.local.json` (gitignored).
