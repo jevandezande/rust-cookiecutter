@@ -75,6 +75,9 @@ details live in `mise.toml` alone.
   `python_interop=none` + non-empty `python_dependencies`, and `release_ci=pypi` without
   `python_interop=extension`. `RELEASE_WORKFLOWS` leaves `(pypi, embedded)` and `(pypi, none)`
   unmapped, so that last check and the table enforce each other.
+- The generated `mise run clippy` denies Cargo's own lints, so a dependency no crate uses fails it.
+  Guard each `[workspace.dependencies]` entry with the options that keep its consumer;
+  `import_dependencies()` imports the user's `cargo_dependencies` as `_` for the same reason.
 - `Cargo.toml` ships `{rust_msrv}` and `rust-toolchain.toml` ships `channel = "stable"`.
   `set_rust_version()` rewrites both: the pin from `rustc --version`, the MSRV from `msrv()`,
   which trails the pin by `MSRV_LAG` minors and never goes below `RUST_FLOOR`. The channel must

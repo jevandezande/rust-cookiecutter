@@ -41,18 +41,29 @@ run = "cargo fmt --all"
 
 [tasks.fmt-check]
 run = "cargo fmt --all --check"
+
+# `-D warnings` never reaches Cargo's own lints, such as unused dependencies; `build.warnings` does.
+# Older Cargo releases ignore that setting, so both are set. It goes through the environment because
+# Windows runs tasks in `cmd`, which keeps single quotes. The first pass leaves out `--all-targets`,
+# under which Cargo does not report a crate's unused dependencies
 {#- Two passes where a default feature exists to switch off: the CLI's `python` feature #}
 {% if cookiecutter.crate_type != 'lib' and cookiecutter.python_interop == 'embedded' %}
 [tasks.clippy]
 description = "Lint every target, warnings as errors: default features, then without the CLI python feature"
+env = { CARGO_BUILD_WARNINGS = "deny" }
 run = [
+    "cargo clippy --workspace -- -D warnings",
     "cargo clippy --workspace --all-targets -- -D warnings",
     "cargo clippy --workspace --all-targets --no-default-features -- -D warnings",
 ]
 {% else %}
 [tasks.clippy]
 description = "Lint every target, warnings as errors"
-run = "cargo clippy --workspace --all-targets -- -D warnings"
+env = { CARGO_BUILD_WARNINGS = "deny" }
+run = [
+    "cargo clippy --workspace -- -D warnings",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+]
 {% endif %}
 [tasks.clippy-fix]
 description = "Apply clippy suggestions in place"

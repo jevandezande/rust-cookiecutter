@@ -1,5 +1,6 @@
 """Hooks to run after generating project."""
 
+import json
 import logging
 import os
 import re
@@ -311,8 +312,45 @@ def add_dependencies(
     """
     if dependencies:
         call(f"cargo add -p {package} {dependencies}")
+        import_dependencies(package)
     if dev_dependencies:
         call(f"cargo add --dev -p {package} {dev_dependencies}")
+
+
+def import_dependencies(package: str, source: Path = Path("crates/core/src/lib.rs")) -> None:
+    """Import each dependency as `_`, since `mise run clippy` rejects one that nothing uses.
+
+    Args:
+        package: workspace member `cargo add` just changed
+        source: its crate root, opening with a `//!` block
+    """
+    metadata = json.loads(call("cargo metadata --format-version 1", capture_output=True).stdout)
+    ids = {member["id"] for member in metadata["packages"] if member["name"] == package}
+    node = next(
+        node
+        for node in metadata["resolve"]["nodes"]
+        if node["id"] in ids and node["id"] in metadata["workspace_members"]
+    )
+    # `name` is what Rust code imports, which can differ from the package's own; kind None is a
+    # normal dependency, as opposed to "dev" or "build". A target is None, `cfg(...)`, or a triple;
+    # no attribute matches a triple, so that one gets no import
+    imports = sorted(
+        f"#[{target}]\nuse {dependency['name']} as _;"
+        if target
+        else f"use {dependency['name']} as _;"
+        for dependency in node["deps"]
+        for kind in dependency["dep_kinds"]
+        if kind["kind"] is None
+        and ((target := kind["target"]) is None or target.startswith("cfg("))
+    )
+    if not imports:
+        return
+
+    docs, blank, items = source.read_text(encoding="utf-8").partition("\n\n")
+    comment = (
+        "// Placeholders: `mise run clippy` rejects an unused dependency. Delete each once used"
+    )
+    source.write_text(f"{docs}{blank}{comment}\n{'\n'.join(imports)}\n\n{items}", encoding="utf-8")
 
 
 def add_python_dependencies(

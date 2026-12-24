@@ -117,10 +117,10 @@ drop dependency debug info, then line tables on workspace crates, mold on Linux,
 
 `cargo test` stays the test command, because it runs doctests. [cargo-nextest](https://nexte.st/)
 is faster once the suite is large or flaky. It skips doctests, so keep `cargo test --doc`.
-[cargo-shear](https://github.com/Boshen/cargo-shear) reports unused dependencies on stable. It
-misses a use that exists only in a macro (`--expand`, nightly) or only in the `[features]`
-table; list those in `[workspace.metadata.cargo-shear].ignored`. Nightly
-`cargo check -Zcargo-lints` warns too, and skips dev-dependencies.
+`mise run clippy` reports unused dependencies, but not unused dev-dependencies.
+[cargo-shear](https://github.com/Boshen/cargo-shear) reports both. It misses a use that exists
+only in a macro (`--expand`, nightly) or only in the `[features]` table; list those in
+`[workspace.metadata.cargo-shear].ignored`.
 
 ## Coverage
 

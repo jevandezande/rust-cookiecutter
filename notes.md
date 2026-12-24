@@ -151,10 +151,10 @@ Not wired in. Add one in a generated project when the case below applies:
 - [samply](https://github.com/mstange/samply): sampling profiler that reads the profiling profile
 - [cargo-nextest](https://nexte.st/): faster runner for a large or flaky suite. It skips doctests,
   so keep `cargo test --doc`. `mise run test` stays on `cargo test`
-- [cargo-shear](https://github.com/Boshen/cargo-shear): unused dependencies on stable. A use that
+- [cargo-shear](https://github.com/Boshen/cargo-shear): unused dev-dependencies, which `mise run
+  clippy` does not report; on Rust 1.100 it reports only unused normal dependencies. A use that
   exists only in a macro (`--expand`, nightly) or only in the `[features]` table is missed; list
-  it in `[workspace.metadata.cargo-shear].ignored`. Nightly `cargo check -Zcargo-lints` warns too,
-  and skips dev-dependencies
+  it in `[workspace.metadata.cargo-shear].ignored`
 
 ### Alternative installation methods
 

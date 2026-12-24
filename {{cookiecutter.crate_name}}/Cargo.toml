@@ -20,9 +20,12 @@ repository = "{{cookiecutter.project_url}}"
 keywords = [{{ cookiecutter.keywords.split() | map('tojson') | join(', ') }}]
 
 [workspace.dependencies]
+{#- An entry no crate uses fails `mise run clippy`, so each is present only with its consumer #}
+{%- if cookiecutter.crate_type != 'lib' or cookiecutter.python_interop != 'none' %}
 {{crate}} = { path = "crates/core", version = "0.0.1" }
+{%- endif %}
 {#- Only the embedded CLI depends on crates/py; the extension cdylib has no Rust consumer #}
-{%- if cookiecutter.python_interop == 'embedded' %}
+{%- if cookiecutter.crate_type != 'lib' and cookiecutter.python_interop == 'embedded' %}
 {{crate}}-python = { path = "crates/py", version = "0.0.1" }
 {%- endif %}
 {%- if cookiecutter.python_interop != 'none' %}

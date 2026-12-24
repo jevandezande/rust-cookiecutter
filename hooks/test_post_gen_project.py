@@ -629,12 +629,58 @@ def test_add_dependencies_targets_the_core_package(monkeypatch: pytest.MonkeyPat
     """Pass `-p` so cargo add can update a virtual workspace."""
     calls: list[str] = []
     monkeypatch.setattr(post_gen_project, "call", lambda cmd, **_: calls.append(cmd))
+    monkeypatch.setattr(post_gen_project, "import_dependencies", lambda _: None)
 
     post_gen_project.add_dependencies(
         package="demo", dependencies="serde@1.0 rayon", dev_dependencies="proptest"
     )
 
     assert calls == ["cargo add -p demo serde@1.0 rayon", "cargo add --dev -p demo proptest"]
+
+
+def test_import_dependencies_uses_names_rust_imports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Import normal dependencies by library name, under any `cfg` they are declared for."""
+
+    def dependency(
+        name: str, kind: str | None = None, target: str | None = None
+    ) -> dict[str, object]:
+        return {"name": name, "dep_kinds": [{"kind": kind, "target": target}]}
+
+    metadata = {
+        "packages": [{"id": "demo-id", "name": "demo"}, {"id": "md5-id", "name": "md-5"}],
+        "workspace_members": ["demo-id"],
+        "resolve": {
+            "nodes": [
+                {"id": "md5-id", "deps": []},
+                {
+                    "id": "demo-id",
+                    "deps": [
+                        dependency("serde"),
+                        dependency("md5"),
+                        dependency("proptest", "dev"),
+                        dependency("windows_sys", target="cfg(windows)"),
+                        dependency("libc", target="x86_64-unknown-linux-gnu"),
+                    ],
+                },
+            ]
+        },
+    }
+    result = SimpleNamespace(stdout=json.dumps(metadata).encode())
+    monkeypatch.setattr(post_gen_project, "call", lambda *_, **__: result)
+    source = tmp_path / "lib.rs"
+    source.write_text("//! Demo\n//!\n//! More.\n\npub fn f() {}\n", encoding="utf-8")
+
+    post_gen_project.import_dependencies("demo", source)
+
+    docs, comment, *rest = source.read_text(encoding="utf-8").split("\n// ")
+    assert docs == "//! Demo\n//!\n//! More.\n"
+    assert comment.endswith(
+        "\n#[cfg(windows)]\nuse windows_sys as _;\nuse md5 as _;\nuse serde as _;\n"
+        "\npub fn f() {}\n"
+    )
+    assert not rest
 
 
 def test_add_dependencies_skips_empty_specs(monkeypatch: pytest.MonkeyPatch) -> None:

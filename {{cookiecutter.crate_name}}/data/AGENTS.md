@@ -165,9 +165,9 @@ Key configuration files:
 ## Lints
 
 `Cargo.toml` enables `clippy::all`, `clippy::pedantic`, and `clippy::cargo`, plus `missing_docs`,
-`unreachable_pub`, and `missing_debug_implementations`. Broken rustdoc links are denied. CI treats
-warnings as errors (`-D warnings`). Do not silence a lint with `#[allow(...)]` without a comment
-explaining why.
+`unreachable_pub`, and `missing_debug_implementations`. Broken rustdoc links are denied. `mise run
+clippy` and CI treat warnings as errors, Cargo's own lints such as unused dependencies included. Do
+not silence a lint with `#[allow(...)]` without a comment explaining why.
 
 {% if cookiecutter.python_interop == 'embedded' -%}
 `unsafe_code` is denied: new `unsafe` needs an `#[expect(unsafe_code)]` and a `// SAFETY:` comment.
